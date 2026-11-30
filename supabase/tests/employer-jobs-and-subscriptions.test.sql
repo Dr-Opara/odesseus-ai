@@ -58,6 +58,8 @@ SELECT ok(
 
 -- ---------------------------------------------------------------------------
 -- Fixture: org owned by user 1 with a starter grant via the sync RPC
+-- Use transaction-stable now() for paid windows; otherwise CI eventually
+-- treats the first grant as expired. Later cycles and replay use the same anchors.
 -- ---------------------------------------------------------------------------
 SELECT lives_ok(
   $$INSERT INTO auth.users (id, instance_id, aud, role, email,
@@ -81,8 +83,8 @@ SELECT is(
   (SELECT credits_granted FROM public.odesseus_sync_employer_subscription(
     '22222222-2222-4222-8222-222222222222', 'starter', 'active',
     'sub_starter_1', 'cus_starter_1',
-    '2026-10-01 00:00:00+00'::timestamptz,
-    '2026-11-01 00:00:00+00'::timestamptz, true)),
+    now() - interval '10 days',
+    now() + interval '21 days', true)),
   3, 'starter invoice sync grants 3 job-post credits');
 
 SELECT is(
@@ -194,40 +196,40 @@ SELECT is(
   (SELECT credits_granted FROM public.odesseus_sync_employer_subscription(
     '22222222-2222-4222-8222-222222222222', 'starter', 'active',
     'sub_starter_1', 'cus_starter_1',
-    '2026-11-01 00:00:00+00'::timestamptz,
-    '2026-12-01 00:00:00+00'::timestamptz, true)),
+    now() + interval '21 days',
+    now() + interval '51 days', true)),
   3, 'renewal period grants a fresh 3-credit cycle');
 
 SELECT is(
   (SELECT credits_granted FROM public.odesseus_sync_employer_subscription(
     '22222222-2222-4222-8222-222222222222', 'starter', 'active',
     'sub_starter_1', 'cus_starter_1',
-    '2026-10-01 00:00:00+00'::timestamptz,
-    '2026-11-01 00:00:00+00'::timestamptz, true)),
+    now() - interval '10 days',
+    now() + interval '21 days', true)),
   0, 'replaying the same paid period grants nothing (idempotent)');
 
 SELECT is(
   (SELECT credits_granted FROM public.odesseus_sync_employer_subscription(
     '22222222-2222-4222-8222-222222222222', 'growth', 'active',
     'sub_growth_1', 'cus_growth_1',
-    '2026-12-01 00:00:00+00'::timestamptz,
-    '2027-01-01 00:00:00+00'::timestamptz, true)),
+    now() + interval '51 days',
+    now() + interval '82 days', true)),
   10, 'growth tier grants 10 job-post credits');
 
 SELECT is(
   (SELECT credits_granted FROM public.odesseus_sync_employer_subscription(
     '22222222-2222-4222-8222-222222222222', 'business', 'active',
     'sub_business_1', 'cus_business_1',
-    '2027-01-01 00:00:00+00'::timestamptz,
-    '2027-02-01 00:00:00+00'::timestamptz, true)),
+    now() + interval '82 days',
+    now() + interval '113 days', true)),
   25, 'business tier grants 25 job-post credits');
 
 SELECT is(
   (SELECT credits_granted FROM public.odesseus_sync_employer_subscription(
     '22222222-2222-4222-8222-222222222222', 'starter', 'active',
     'sub_status_only_1', 'cus_status_only_1',
-    '2027-02-01 00:00:00+00'::timestamptz,
-    '2027-03-01 00:00:00+00'::timestamptz, false)),
+    now() + interval '113 days',
+    now() + interval '141 days', false)),
   0, 'status-only sync (subscription.updated) never grants credits');
 
 SELECT is(
