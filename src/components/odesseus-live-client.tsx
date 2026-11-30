@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import LiveCodingReview from "@/components/live/live-coding-review";
 import {
   canStartLive,
   createTurnSequencer,
@@ -139,8 +140,10 @@ export default function OdesseusLiveClient({
   afterEndUrl,
   onEnded,
   links: providedLinks,
+  codingReviewEnabled = false,
 }: {
   interviewId: string;
+  codingReviewEnabled?: boolean;
   /**
    * Why this session may be started, and what the screen says about it.
    *
@@ -793,6 +796,10 @@ export default function OdesseusLiveClient({
           </div>
         ) : null}
       </section>
+
+      {codingReviewEnabled && !providedTransport && state === "live" && sessionId ? (
+        <LiveCodingReview key={sessionId} interviewId={interviewId} sessionId={sessionId} />
+      ) : null}
 
       <section className="card live-transcript-card">
         <div className="muted" style={{ fontSize: 13 }}>
