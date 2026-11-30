@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
-import ReferralCapture from "@/components/referral-capture";
 import PwaRegistration from "@/components/pwa-registration";
 import MobileRouteExperience from "@/components/mobile-route-experience";
 
@@ -21,8 +20,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Odesseus — Your next move, handled.",
-  description: "Discover, tailor, apply, track, and interview with one connected career workspace.",
+  title: "Odesseus — AI Interview Assistant",
+  description: "Real-time AI interview assistance grounded in your experience.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -39,5 +38,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${fraunces.variable} ${inter.variable}`}><body><ReferralCapture /><PwaRegistration /><MobileRouteExperience>{children}</MobileRouteExperience></body></html>;
+  return <html lang="en" className={`${fraunces.variable} ${inter.variable}`}><body><PwaRegistration /><MobileRouteExperience>{children}</MobileRouteExperience></body></html>;
 }
