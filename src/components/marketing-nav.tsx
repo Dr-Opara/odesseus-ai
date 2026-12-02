@@ -11,8 +11,8 @@ const links = [
 ];
 
 // Keep the homepage header focused on the primary conversion paths.
-// Company/support links (About, Careers, FAQ, Partner Program) live in the
-// footer on both desktop and mobile.
+// Company/support links (About, Careers, FAQ) live in the footer on both
+// desktop and mobile.
 export default function MarketingNav({ inverse = false }: { inverse?: boolean }) {
   const pathname = usePathname();
 

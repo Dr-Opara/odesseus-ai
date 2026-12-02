@@ -1,18 +1,16 @@
 import MarketingNav from "@/components/marketing-nav";
 import MarketingFooter from "@/components/marketing-footer";
 import FaqAccordion from "@/components/faq-accordion";
-import { APPLY_TIERS } from "@/lib/pricing/candidate-pricing";
 
-/** Public FAQ. "Live" is intentionally not mentioned — see Odesseus Live privacy policy. */
 export const FAQ_ITEMS = [
-  ["How does job matching work?", "Odesseus compares your verified resume against a job description and scores fit before you apply."],
-  ["Does Odesseus apply without my approval?", "No. You review and approve the tailored resume and application details before anything is submitted."],
-  ["How does resume optimization work?", "Odesseus edits the resume you already have for a specific role — it never invents a resume from scratch."],
-  ["What does an application cost?", `${APPLY_TIERS.standard.label} is ${APPLY_TIERS.standard.priceLabel} and ${APPLY_TIERS.smart.label} is ${APPLY_TIERS.smart.priceLabel}, both charged from your wallet only after a verified successful submission. Interview preparation is free.`],
-  ["What's the difference between Apply and Smart Apply?", `${APPLY_TIERS.standard.label} tailors your resume and submits the application. ${APPLY_TIERS.smart.label} adds deeper role-specific tailoring and a closer pass on hard requirements before submission.`],
-  ["How does the wallet work?", "Add $10, $20, or $50 to your wallet, then Odesseus spends from it only when an application is successfully submitted. No more buying fixed credit packs upfront."],
-  ["Is interview preparation free?", "Yes. Role-specific questions, STAR stories and technical prep are included at no cost."],
-  ["How do I manage my documents?", "Upload, replace, or remove resumes from Documents in your account settings."],
+  ["Do I need a subscription?", "No. A single interview costs $19.99 and includes 60 minutes of live assistance. Monthly access is $149 for unlimited interview minutes. Both include the interview workspace and the Windows desktop companion."],
+  ["Does Odesseus speak on my behalf?", "No. Odesseus shows on-screen guidance grounded in your resume and the job description. You remain the speaker, and you should use the assistant only where the interview's rules allow it."],
+  ["Can I use Odesseus for coding interviews?", "Live Coding is a planned feature for interviews where AI assistance is permitted. It is not available yet, and we won't advertise it as operational until it has been verified."],
+  ["Which meeting platforms does Odesseus work with?", "Zoom, Microsoft Teams, Google Meet and Cisco Webex are our Windows compatibility targets. We're verifying audio capture, screen sharing and connection stability on each before claiming full support."],
+  ["Can others see Odesseus when I share my screen?", "That depends on your sharing selection and meeting software. Check your sharing preview before an interview. Odesseus does not guarantee invisibility and will not help you bypass an interviewer's monitoring or rules."],
+  ["What should I add to my interview workspace?", "Your resume and the job description, so the guidance you see reflects your real experience and the role you're interviewing for."],
+  ["Does Odesseus require microphone or audio access?", "Yes — you explicitly start and stop audio capture, and Odesseus asks for the permission it needs before transcription begins."],
+  ["How do I cancel or manage billing?", "Manage your subscription or view past charges from your account billing settings at any time."],
 ] as const;
 
 export default function FaqPage() {

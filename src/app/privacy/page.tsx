@@ -2,10 +2,10 @@ import Link from "next/link";
 import MobileScreen from "@/components/mobile/mobile-screen";
 
 const SECTIONS = [
-  ["1. Information we collect", "Depending on the features you use, Odesseus.ai may process account information, profile and career preferences, uploaded resumes and documents, job descriptions, application records, interview-preparation content, billing information handled through payment providers, and technical information needed to operate and secure the service."],
-  ["2. No required email inbox access", "The candidate experience does not require Odesseus.ai to read your personal email inbox to track applications or interview invitations. You can return to your account and update application status or begin interview preparation directly."],
-  ["3. How information is used", "We use information to operate accounts, match jobs to your profile, improve an existing resume for a selected role, support approved applications, maintain application history, provide interview preparation, process payments, prevent abuse, and improve the product."],
-  ["4. AI processing", "Information relevant to an AI-assisted feature may be sent to configured AI service providers to generate the requested analysis or output. We limit the information sent to what is reasonably necessary for that feature."],
+  ["1. Information we collect", "Depending on the features you use, Odesseus.ai may process account information, uploaded resumes and documents, job descriptions you provide for interview context, live audio you explicitly choose to capture during an Odesseus Live session and its transcript, interview-preparation and post-interview content, billing information handled through payment providers, and technical information needed to operate and secure the service."],
+  ["2. Audio capture and transcription", "Odesseus Live only captures audio after you explicitly start a session and, where applicable, confirm you have the authorization needed to record or transcribe your call. You control when capture starts and stops. Transcripts and related session data are used to generate real-time guidance and are retained as described in Data retention below."],
+  ["3. How information is used", "We use information to operate accounts, generate real-time interview guidance grounded in your resume and the job description, maintain your interview and session history, process payments, prevent abuse, and improve the product."],
+  ["4. AI processing", "Information relevant to an AI-assisted feature — including live transcript content during an Odesseus Live session — may be sent to configured AI service providers to generate the requested guidance or analysis. We limit the information sent to what is reasonably necessary for that feature."],
   ["5. Service providers", "We may use infrastructure, authentication, database, payment, analytics, communications, security, and AI providers to operate Odesseus.ai. Those providers process information subject to their contractual and legal obligations."],
   ["6. Data retention", "We retain information for as long as reasonably needed to provide the service, maintain records requested by you, satisfy legal obligations, resolve disputes, and protect the platform. Retention may vary by data type and account status."],
   ["7. Security", "We use administrative, technical, and organizational safeguards designed to protect information. No online service can guarantee absolute security."],
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           <Link href="/" className="legal-back-link">← Odesseus.ai</Link>
           <p className="legal-kicker">LEGAL</p>
           <h1>Privacy Policy</h1>
-          <p className="legal-updated">Last updated: September 23, 2026</p>
+          <p className="legal-updated">Last updated: December 2, 2026</p>
           {SECTIONS.map(([title, body]) => (
             <section key={title}>
               <h2>{title}</h2>

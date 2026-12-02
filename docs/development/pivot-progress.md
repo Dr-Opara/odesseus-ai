@@ -141,12 +141,78 @@ rather than a hand-maintained copy.
 - `src/app/onboarding`, `/integrations` landing, `src/lib/apply/*`, `src/workflows/application` (referenced
   in the superseded pricing-migration-plan.md) not audited this pass — not blocking, not obviously broken.
 
+### Phase 4 — Complete the marketing website (done, verified, not yet pushed)
+
+**Starting point was further along than expected.** The homepage (`src/components/interview-marketing.tsx`,
+rendered via `src/app/page.tsx`) and `/pricing` were already rebuilt in the earlier "Pivot phase 1" commits,
+and already covered every required topic (real-time assistance, live transcription, resume-based guidance,
+Live Coding, meeting-platform compatibility, Windows app, audio/screen-share privacy controls, pricing,
+how-it-works, FAQ) — and already respected the "don't advertise untested features as operational" rule
+(Live Coding marked "Planned feature", meeting compatibility marked "not yet verified", new-plan checkout
+marked "not enabled yet"). Per "do not rebuild functionality that already works," this phase was about
+**verifying and completing**, not rewriting.
+
+**Parakeet AI reviewed as a structural reference** (WebFetch, not scraped/copied): hero + social proof,
+platform-logo row, feature sections, workflow steps, pricing, FAQ. Deliberately **did not** adopt its core
+messaging pillar — "100% private," "invisible on screen share / in dock / to tab switching," cursor
+undetectability — since that is explicit stealth/interview-monitoring-bypass messaging, which both the task
+brief and AGENTS.md's Live rules explicitly forbid. The existing `PrivacyControls` section already takes the
+opposite, honest position ("We do not guarantee that the assistant is hidden during screen sharing"); left
+it as-is.
+
+**Verified both layouts for real** (Playwright + headless Chromium against the dev server, not just a code
+read) at 1440×900 and 390×844 for `/`, `/pricing`, `/faq`, `/about`. Found and fixed one real layout bug:
+the mobile header's 5-link nav wrapped onto its own two-line row below the logo, pushing hero content down
+and contradicting AGENTS.md's "navigation should remain small" rule. Hid the header nav below 760px
+(`src/components/interview-marketing.module.css`) — the footer already duplicates every link, so nothing
+becomes unreachable.
+
+**Found and corrected two pages with stale pre-pivot content** that the earlier "Pivot phase 1" work hadn't
+touched, discovered only because I actually read them rather than assuming the homepage rebuild meant the
+whole site was current:
+- `/faq` — entirely about job matching, resume tailoring, and wallet-funded Apply/Smart Apply pricing.
+  Rewritten with the 8 FAQ items actually relevant to Odesseus Live (subscription, does it speak for you,
+  Live Coding status, meeting platforms, screen-share privacy, workspace setup, audio permission, billing).
+- `/about` — described "job discovery, applications, and interview preparation" as the product, with its
+  own embedded stale FAQ. Rewritten around real-time interview assistance; kept the one verifiable fact
+  (`Developed by ProcessPilot Technologies LLC`) rather than inventing new copy to fill the gap.
+- `/privacy` and `/terms` — updated to describe Live's actual data flow (explicit audio capture and
+  transcription, sent to AI providers for live guidance) instead of the old job-application data flow, and
+  updated the "last updated" date. **These are real legal documents — my edits remove descriptions of
+  removed functionality and add an honest audio-processing disclosure, but this is not a substitute for
+  actual legal review** of consent/recording-law language before production launch. Flagged explicitly in
+  the production-readiness checklist below, not silently treated as sufficient.
+- `/legal`, `/accessibility`, `/licenses` — checked, already clean, no changes needed.
+
+**Retired a test invariant the pivot itself reverses, not an accidental breakage:** `tests/unit/final-rc-
+boundaries.test.ts` and the dedicated `tests/unit/live-public-surface.test.ts` encoded "Odesseus Live must
+never be named, priced, or imported on any public page" — true for the old product, where Live was a
+signed-in-only premium add-on. AGENTS.md's pivot note says the opposite now: "Live guidance is allowed on
+the public marketing website." Deleted `live-public-surface.test.ts` outright (its route list was already
+stale from Phase 3, and its locked Live-pricing assertions — `$14.99`/`$9900`/`$49900`, personal/share
+annual — will be fully invalidated by Phase 6 regardless); removed the matching describe block from
+`final-rc-boundaries.test.ts`, keeping its still-valid proxy-exemption tests.
+
+**Full local verification, clean on the final pass:**
+- `npx vitest run` → 1087/1087 passed (102 files; -1 for the retired invariant, -1 test block)
+- `npx tsc --noEmit` → clean
+- `npx eslint .` → 0 errors, 1 pre-existing warning (unrelated)
+- `npm run build` → 69 pages, compiles and typechecks clean
+- Visual verification via Playwright screenshots at desktop + mobile viewports for `/`, `/pricing`, `/faq`,
+  `/about` (not committed — scratch files, cleaned up)
+- pgTAP not re-run — no schema changes this phase
+
+**Known follow-up, not done here:**
+- The e2e Playwright suite (`tests/e2e/live-visibility.spec.ts`, `marketing-pages.spec.ts`,
+  `homepage-carousel.spec.ts`, plus several employer/guest-live specs) has the same stale "Live hidden" /
+  removed-feature premise throughout. Not currently wired into CI (the GitHub Actions workflow has no
+  Playwright step), so it isn't blocking, but it will need the same cleanup pass before Phase 13's
+  "end-to-end browser tests" can mean anything. Flagging now so it isn't rediscovered as a surprise.
+
 ---
 
 ## Outstanding phases (not started)
 
-4. Complete the marketing website (Parakeet AI as messaging/structure reference only; Odesseus branding
-   preserved).
 5. Rebuild the interview workspace to create interviews directly, without job-application coupling.
 6. New Stripe pricing: Single Interview $19.99 one-time (60 min max), Monthly $149/mo unlimited. Existing
    Stripe billing core lives in `src/lib/stripe.ts`, `src/lib/billing/catalog.ts`,
@@ -174,4 +240,8 @@ rather than a hand-maintained copy.
 (to be filled in as Phase 6/7/10 land — tracking here as discovered)
 
 ## Production deployment checklist
-(to be filled in during Phase 13)
+- [ ] **Legal review of `/privacy` and `/terms`** before launch. I updated both to describe Live's actual
+  audio-capture/transcription data flow and removed descriptions of removed functionality, but recording-
+  consent requirements vary by jurisdiction (e.g. two-party consent states) and I am not qualified to
+  certify that language as legally sufficient — have counsel review before this goes live.
+(remainder to be filled in during Phase 13)
