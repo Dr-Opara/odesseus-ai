@@ -4,20 +4,10 @@ import {
   LiveTransportError,
   type LiveTransport,
 } from "@/lib/live/transport";
-import { guestLiveTransport } from "@/lib/interviews/guest-transport";
 
 /**
- * The Live transport seam.
- *
- * Odesseus Live is one engine. Everything that distinguishes an applicant
- * session from a guest session is inside these two objects, which is why these
- * tests are as much about *scoping* as about URLs: the guest transport must
- * never let the browser name a session, because the guest routes ignore any
- * session id and derive their own from the token. If a session id ever started
- * being honoured, a guest would be able to write into another interview.
+ * The Live transport seam: the applicant's authenticated routes.
  */
-
-const TOKEN = "ab".repeat(32);
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -279,141 +269,6 @@ describe("applicantLiveTransport", () => {
   });
 });
 
-describe("guestLiveTransport", () => {
-  const transport = (): LiveTransport => guestLiveTransport(TOKEN);
-
-  it("calls the five token-scoped guest routes", async () => {
-    respondWith({ sessionId: "s1", status: "prepared", sdp: "answer", id: "rt-1" });
-
-    await transport().prepare({ captureMode: "shared_audio", consent: true });
-    await transport().webrtc({ sessionId: "s1", sdp: "offer" });
-    await transport().activate({ sessionId: "s1", openaiSessionId: "rt-1" });
-    await transport().transcript({
-      sessionId: "s1",
-      itemId: "i1",
-      transcript: "hello",
-      mode: "default",
-      forceGuidance: false,
-    });
-    await transport().end({ sessionId: "s1" });
-
-    const base = `/api/live/guest-access/${TOKEN}`;
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      `${base}/session`,
-      `${base}/session/webrtc`,
-      `${base}/session/activate`,
-      `${base}/session/transcript`,
-      `${base}/session/end`,
-    ]);
-  });
-
-  it("never sends a session id the browser supplied", async () => {
-    // This is the privacy load-bearing assertion. The guest routes resolve their
-    // own session from the token and ignore any session id, so a guest cannot
-    // name a session. Not sending one is what makes that visible in the code
-    // rather than merely true of the server.
-    respondWith({ sessionId: "s1", sdp: "answer", id: "rt-1" });
-    const t = transport();
-
-    await t.webrtc({ sessionId: "attacker-chosen", sdp: "offer" });
-    await t.activate({ sessionId: "attacker-chosen", openaiSessionId: "rt-1" });
-    await t.end({ sessionId: "attacker-chosen" });
-    await t.transcript({
-      sessionId: "attacker-chosen",
-      itemId: "i1",
-      transcript: "hello",
-      mode: "default",
-      forceGuidance: false,
-    });
-
-    for (const { body } of [call(0), call(1), call(2), call(3)]) {
-      expect(body).not.toHaveProperty("sessionId");
-    }
-    expect(JSON.stringify([call(0), call(1), call(2), call(3)])).not.toContain(
-      "attacker-chosen"
-    );
-  });
-
-  it("never sends a capture mode for someone else's interview", async () => {
-    // The guest session route mints from the token and the guest's own saved
-    // setup. A client-supplied captureMode would let one person choose how
-    // another person's audio is captured.
-    respondWith({ sessionId: "s1" });
-    await transport().prepare({ captureMode: "microphone", consent: true });
-    expect(call(0).body).toEqual({});
-  });
-
-  it("sends the transcript turn fields the guest route reads", async () => {
-    respondWith({ isQuestion: true, questionText: "q" });
-    await transport().transcript({
-      sessionId: "s1",
-      itemId: "i9",
-      transcript: "the transcript text",
-      mode: "shorter",
-      forceGuidance: true,
-      turnIndex: 7,
-    });
-    expect(call(0).body).toEqual({
-      itemId: "i9",
-      transcript: "the transcript text",
-      mode: "shorter",
-      forceGuidance: true,
-      turnIndex: 7,
-    });
-  });
-
-  it("fails when the session route answers without a session id", async () => {
-    respondWith({ hasSession: false });
-    await expect(
-      transport().prepare({ captureMode: "shared_audio", consent: true })
-    ).rejects.toThrow(/guest Live session/i);
-  });
-
-  it("reports a retired link rather than a missing-session bug", async () => {
-    // loadGuestAccess answers 404/403 for a link that no longer works. The
-    // message must reach the guest intact, or they will think their interview
-    // is broken rather than that the link expired.
-    respondWith({ error: "This guest link is not available." }, 404);
-    const error = await transport()
-      .prepare({ captureMode: "shared_audio", consent: true })
-      .catch((e: unknown) => e);
-    expect((error as LiveTransportError).status).toBe(404);
-    expect((error as LiveTransportError).message).toBe("This guest link is not available.");
-  });
-
-  it("reports a lapsed owner's plan on activation", async () => {
-    // Entitlement is checked server-side when the session activates, not before.
-    respondWith({ error: "Guest Live access is no longer available." }, 403);
-    await expect(
-      transport().activate({ sessionId: "s1", openaiSessionId: "rt-1" })
-    ).rejects.toThrow("Guest Live access is no longer available.");
-  });
-
-  it("encodes the token into the path so it cannot escape its segment", async () => {
-    const odd = guestLiveTransport("a/b/../c?d=e#f");
-    respondWith({ sessionId: "s1" });
-    await odd.prepare({ captureMode: "shared_audio", consent: true });
-    const { url } = call(0);
-    expect(url).toBe("/api/live/guest-access/a%2Fb%2F..%2Fc%3Fd%3De%23f/session");
-    expect(url.split("/")[3]).not.toContain("/");
-  });
-
-  it("never embeds an owner or applicant identifier in a request", async () => {
-    respondWith({ sessionId: "s1", sdp: "answer", id: "rt-1" });
-    const t = transport();
-    await t.prepare({ captureMode: "shared_audio", consent: true });
-    await t.webrtc({ sessionId: "s1", sdp: "offer" });
-    await t.activate({ sessionId: "s1", openaiSessionId: "rt-1" });
-    await t.end({ sessionId: "s1" });
-
-    for (const [url, init] of fetchMock.mock.calls as [string, RequestInit][]) {
-      // The token is the whole credential; the only identity on the wire is it.
-      expect(url.startsWith(`/api/live/guest-access/${TOKEN}/`)).toBe(true);
-      expect(String(init.body)).not.toMatch(/owner|userId|user_id/i);
-    }
-  });
-});
-
 describe("applicantLiveLinks", () => {
   it("keeps the destinations and the label the engine used before", async () => {
     const { applicantLiveLinks } = await import("@/lib/live/transport");
@@ -422,49 +277,5 @@ describe("applicantLiveLinks", () => {
       workspace: "/interviews/interview-1",
       workspaceLabel: "Back to interview workspace",
     });
-  });
-});
-
-describe("the two transports are interchangeable", () => {
-  it("answers the same shapes for the same server responses", async () => {
-    // The reason the guest needed no forked engine: the routes were built to
-    // answer alike. If either transport changes shape, this fails.
-    const serverAnswer = {
-      sessionId: "s1",
-      status: "prepared",
-      sdp: "answer-sdp",
-      id: "rt-1",
-      isQuestion: true,
-      questionText: "q",
-      guidance: { response: "r" },
-    };
-
-    respondWith(serverAnswer);
-    const applicant = applicantLiveTransport("i1");
-    const guest = guestLiveTransport(TOKEN);
-
-    expect(await applicant.prepare({ captureMode: "mixed", consent: true })).toEqual(
-      await guest.prepare({ captureMode: "mixed", consent: true })
-    );
-    expect(await applicant.webrtc({ sessionId: "s1", sdp: "o" })).toEqual(
-      await guest.webrtc({ sessionId: "s1", sdp: "o" })
-    );
-    expect(
-      await applicant.transcript({
-        sessionId: "s1",
-        itemId: "i",
-        transcript: "t",
-        mode: "default",
-        forceGuidance: false,
-      })
-    ).toEqual(
-      await guest.transcript({
-        sessionId: "s1",
-        itemId: "i",
-        transcript: "t",
-        mode: "default",
-        forceGuidance: false,
-      })
-    );
   });
 });

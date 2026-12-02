@@ -82,7 +82,7 @@ describe("no private API route is exempt from the session check", () => {
       expect(matched.length, `${file} exempted by ${matched.join(", ")}`).toBeLessThanOrEqual(1);
     }
     // Sanity: the walk actually found routes.
-    expect(apiRoutes.length).toBeGreaterThan(50);
+    expect(apiRoutes.length).toBeGreaterThan(30);
   });
 
   it("exempts only the prefixes that are exempt on purpose", () => {
@@ -90,46 +90,18 @@ describe("no private API route is exempt from the session check", () => {
       apiRoutes.flatMap(({ path }) => exemptedBy(path))
     );
     // If this list has to grow, the growth is a decision and belongs in review.
-    // It currently contains: the two public application endpoints, the guest
-    // token surface, and the two machine-to-machine families.
-    expect([...actuallyExempted].sort()).toEqual([
-      "/api/cron",
-      "/api/live/guest-access",
-      "/api/partners",
-      "/api/referrals",
-      "/api/webhooks",
-    ]);
+    // It currently contains only the two machine-to-machine families.
+    expect([...actuallyExempted].sort()).toEqual(["/api/cron", "/api/webhooks"]);
   });
 
-  it("exempts the guest token routes and nothing else under /api/live", () => {
-    // The narrow distinction the whole Guest Live design turns on: the token is
-    // the credential, so the token routes are reachable. Minting a link,
-    // managing guests, and reading an entitlement all need a session.
-    expect(exemptedBy("/api/live/guest-access/*")).toEqual(["/api/live/guest-access"]);
-    for (const ownerSide of [
-      "/api/live/guest-links",
-      "/api/live/guests",
-      "/api/live/guests/accept",
-      "/api/live/entitlement",
-    ]) {
-      expect(exemptedBy(ownerSide), ownerSide).toEqual([]);
-    }
-  });
-
-  it("keeps the applicant and employer surfaces session-gated", () => {
+  it("keeps the applicant surfaces session-gated", () => {
     for (const sensitive of [
-      "/api/employer/orgs/*/billing",
-      "/api/employer/orgs/*/candidates",
-      "/api/employer/orgs/*/team",
       "/api/interviews/*/workspace",
       "/api/interviews/*/live/prepare",
       "/api/wallet",
       "/api/wallet/transactions",
       "/api/account/export",
       "/api/dashboard",
-      "/api/match",
-      "/api/tailor",
-      "/api/apply/start",
       "/api/notifications",
       "/api/follow-ups/*",
       "/api/admin/careers",
@@ -209,13 +181,4 @@ describe("Odesseus Live is absent from public marketing", () => {
     }
   });
 
-  it("does expose the guest link landing, which is not marketing", () => {
-    // The one public surface that does render "Odesseus Live" -- and it is
-    // reachable only with a valid token, renders nothing until the server
-    // confirms it, and is noindex. Asserted so the marketing scan above is not
-    // mistaken for an oversight.
-    const landing = join(ROOT, "src/app/guest-live/[token]/page.tsx");
-    const text = readFileSync(landing, "utf8");
-    expect(text).toContain("noindex");
-  });
 });

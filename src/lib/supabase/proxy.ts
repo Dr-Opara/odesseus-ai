@@ -11,22 +11,12 @@ const publicExactPaths = [
   "/signup",
   "/check-email",
   "/how-it-works",
-  "/apply",
   "/live",
   "/agents",
   "/pricing",
   "/about",
   "/terms",
   "/privacy",
-  "/employers",
-  "/employers/pricing",
-  "/employers/login",
-  "/employers/signup",
-  "/employers/post-job",
-  "/partners",
-  "/partners/apply",
-  "/partners/terms",
-  "/preview/job-showcase",
   "/robots.txt",
   "/legal",
   "/accessibility",
@@ -34,35 +24,8 @@ const publicExactPaths = [
   "/faq",
   "/support",
   "/careers",
-  "/first-100",
-  // Public homepage job feed (see src/app/api/jobs/home-feed/route.ts):
-  // anonymous callers are an explicit, documented part of its contract — the
-  // mobile splash reads it client-side with no server session. Without this
-  // entry every anonymous request is redirected to /login before the route
-  // handler ever runs, which silently breaks the public job carousel.
-  "/api/jobs/home-feed",
 ];
-const publicPrefixPaths = [
-  "/auth",
-  "/api/partners",
-  "/api/referrals",
-  // Guest Live (F12). A guest has no account, no session, and no way to obtain
-  // one -- that is the product. The shared link token in the URL is the entire
-  // credential, and every guest route re-derives its single guest record from
-  // the token's hash and authorizes itself; none of them read the caller's
-  // session, and none of them would behave differently if one existed.
-  //
-  // The prefix is deliberately narrow. `/api/live/guest-access/...` is public;
-  // `/api/live/guest-links` (minting a link) and `/api/live/entitlement` are
-  // not, because those belong to a signed-in owner. And the page prefix exposes
-  // only `/guest-live/<token>` and `/guest-live/<token>/analysis` -- both of
-  // which render nothing until the server confirms the token.
-  //
-  // Without these two entries every guest request is redirected to /login,
-  // which makes the product unreachable rather than merely restricted.
-  "/guest-live",
-  "/api/live/guest-access",
-];
+const publicPrefixPaths = ["/auth"];
 
 /**
  * Machine-to-machine API paths that must NOT be session-redirected.
@@ -74,9 +37,9 @@ const publicPrefixPaths = [
  * below was unreachable, and being unreachable is indistinguishable from being
  * broken:
  *
- *   - `/api/cron/*` is scheduled in `vercel.json`. Blocked means no job
- *     discovery, no job-feed refresh, no retry-queue processing, no
- *     notification emails, and no interview reminders.
+ *   - `/api/cron/*` is scheduled in `vercel.json`. Blocked means no
+ *     retry-queue processing, no notification emails, and no interview
+ *     reminders.
  *   - `/api/webhooks/stripe` is where Stripe posts. Blocked means no wallet
  *     top-ups, no subscription sync, no credit grants.
  *

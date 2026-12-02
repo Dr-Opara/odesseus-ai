@@ -8,11 +8,9 @@ const ACCOUNT_ROWS = [
 
 const PREFERENCE_ROWS = [
   ["🔔", "orange", "Notifications", "Applications, interviews, documents", "/settings/notifications"],
-  ["🎯", "green", "Job Preferences", "Roles, salary, location, work type", "/settings/job-preferences"],
   ["📄", "olive", "Documents", "Resume and career documents", "/settings/documents"],
   ["🌐", "pink", "Language & Region", "Language, country and timezone", "/settings/language-region"],
   ["🌓", "navy", "Appearance", "Light, dark or system", "/settings/appearance"],
-  ["🎁", "teal", "Refer a Friend", "Invite friends, earn rewards", "/settings/referrals"],
 ] as const satisfies readonly (readonly [string, IconColor, string, string, string])[];
 
 /**

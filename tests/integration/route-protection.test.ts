@@ -32,15 +32,6 @@ describe("authenticated route protection", () => {
     expect(response.status).toBe(401);
   });
 
-  it("rejects an application status update with no session", async () => {
-    const { POST } = await import("@/app/api/applications/[id]/status/route");
-    const response = await POST(
-      jsonRequest({ status: "applied" }),
-      unauthedParams
-    );
-    expect(response.status).toBe(401);
-  });
-
   it("rejects a follow-up draft edit with no session", async () => {
     const { POST } = await import("@/app/api/follow-ups/[id]/route");
     const response = await POST(

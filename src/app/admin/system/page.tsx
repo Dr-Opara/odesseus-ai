@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/partners/service";
+import { resolveAdminRole as isAdmin } from "@/lib/admin/authorize";
 import AdminSystemReadiness from "@/components/admin-system-readiness";
 
 export const metadata = { title: "System Readiness — Odesseus Admin" };
@@ -17,16 +17,12 @@ const definitions = [
   ["ODESSEUS_POST_INTERVIEW_MODEL", "Post-interview model", "AI"],
   ["STRIPE_SECRET_KEY", "Stripe secret key", "Billing"],
   ["STRIPE_WEBHOOK_SECRET", "Stripe webhook secret", "Billing"],
-  ["BROWSERBASE_API_KEY", "Browserbase API key", "Apply"],
-  ["BROWSERBASE_PROJECT_ID", "Browserbase project ID", "Apply"],
-  ["ODESSEUS_JOB_SOURCES_JSON", "Job-source catalog", "Discovery"],
-  ["CRON_SECRET", "Cron secret", "Discovery"],
+  ["CRON_SECRET", "Cron secret", "Operations"],
   ["ODESSEUS_CONNECT_GOOGLE_CONNECTOR", "Google connector", "Integrations"],
   ["ODESSEUS_CONNECT_YAHOO_CONNECTOR", "Yahoo connector", "Integrations"],
   ["ODESSEUS_CONNECT_GOOGLE_SEND_CONNECTOR", "Google send connector", "Integrations"],
   ["ODESSEUS_ADMIN_EMAILS", "Admin email allowlist", "Operations"],
   ["RESEND_API_KEY", "Resend API key", "Operations"],
-  ["ODESSEUS_PARTNER_FROM_EMAIL", "Partner sender address", "Operations"],
 ] as const;
 
 export default async function AdminSystemPage() {
@@ -57,7 +53,6 @@ export default async function AdminSystemPage() {
           </p>
         </div>
         <div className="admin-system-links">
-          <Link className="btn btn-secondary" href="/admin/partners">Partner Admin</Link>
           <Link className="btn btn-secondary" href="/dashboard">Back to Odesseus</Link>
         </div>
       </div>
