@@ -122,11 +122,6 @@ describe("interview and Live failure responses carry no internal text", () => {
       route: "@/app/api/interviews/[id]/readiness/route",
       expected: "Odesseus could not prepare this interview.",
     },
-    {
-      name: "guest post-analysis",
-      route: "@/app/api/live/guest-access/[token]/session/post-analysis/route",
-      expected: "Odesseus could not analyze this guest session.",
-    },
   ] as const;
 
   beforeEach(() => {

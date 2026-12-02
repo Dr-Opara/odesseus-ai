@@ -9,12 +9,10 @@ function initials(name?: string | null) {
 }
 
 const MENU = [
-  ["🎯", "green", "Job Preferences", "/settings/job-preferences"],
   ["📄", "olive", "Documents", "/settings/documents"],
   ["$", "purple", "Pricing", "/pricing"],
   ["⚙", "navy", "Account Settings", "/settings"],
   ["🔔", "orange", "Notifications", "/settings/notifications"],
-  ["🎁", "teal", "Refer a Friend", "/settings/referrals"],
   ["⚖", "cyan", "Legal", "/legal"],
   ["❓", "red", "Help & Support", "/support"],
 ] as const satisfies readonly (readonly [string, IconColor, string, string])[];

@@ -4,7 +4,7 @@ import { generateText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { isAdmin } from "@/lib/partners/service";
+import { resolveAdminRole as isAdmin } from "@/lib/admin/authorize";
 import { isTrustedOrigin } from "@/lib/security/origin-check";
 import {
   createApplicationBrowserSession,

@@ -58,7 +58,7 @@ const roles = [
       "Referral analytics & optimization",
       "Cross-functional with product/eng",
     ],
-    applyUrl: "/partners/apply?ref=careers-growth",
+    applyUrl: "/signup?ref=careers-growth",
   },
 ];
 
@@ -146,15 +146,6 @@ export default function CareersPage() {
         </div>
       </section>
 
-      <section className="shell partner-cta card">
-        <div>
-          <div className="badge">Partner with us instead?</div>
-          <h2>Creator? Affiliate? Brand ambassador?</h2>
-        </div>
-        <Link className="btn btn-primary" href="/partners/apply">
-          Join the Partner Program
-        </Link>
-      </section>
       <MarketingFooter />
     </main>
   );

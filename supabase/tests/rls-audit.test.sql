@@ -22,7 +22,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 
 -- NOTE: bump this plan's inventory count in the same commit as any migration
 -- that adds or removes a public table (see assertion 1 below).
-SELECT plan(30);
+SELECT plan(32);
 
 -- ---------------------------------------------------------------------------
 -- 1. Baseline inventory
@@ -32,7 +32,7 @@ SELECT is(
    JOIN pg_namespace n ON n.oid = c.relnamespace
    WHERE n.nspname = 'public' AND c.relkind = 'r'
      AND c.relname <> 'schema_migrations'),
-  56 + 9 + 1 + 6 + 8, 'public schema holds exactly 80 tables (audit inventory is current: +candidate_work_authorization, +application_agent_settings, +application_agent_decisions, +candidate_activity_events, +notifications, +notification_reminders, +employer_notification_preferences, +mock_interview_sessions, +mock_interview_questions, +mock_interview_answers, +mock_interview_feedback, +guest_access_records, +employer_fit_scores, +employer_pipeline_stages, +public_job_posts)');
+  56 + 9 + 1 + 6 + 8 + 1, 'public schema holds exactly 81 tables (audit inventory is current: +candidate_work_authorization, +application_agent_settings, +application_agent_decisions, +candidate_activity_events, +notifications, +notification_reminders, +employer_notification_preferences, +mock_interview_sessions, +mock_interview_questions, +mock_interview_answers, +mock_interview_feedback, +guest_access_records, +employer_fit_scores, +employer_pipeline_stages, +public_job_posts, +live_desktop_sessions)');
 
 SELECT is(
   (SELECT count(*)::int FROM pg_class c
@@ -51,12 +51,14 @@ SELECT is(
      -- carries zero policies because no client role may read it directly.
      -- The feed API serves an allowlisted projection through the service
      -- role, and the grant assertions below prove both anon and
-     -- authenticated hold nothing on it.
-     AND c.relname <> 'public_job_posts'
+     -- authenticated hold nothing on it. live_desktop_sessions is likewise
+     -- service-only: launch and access token hashes must never reach browsers.
+     -- Its grants are separately checked below.
+     AND c.relname NOT IN ('public_job_posts', 'live_desktop_sessions')
      AND NOT EXISTS (
        SELECT 1 FROM pg_policies p
        WHERE p.schemaname = 'public' AND p.tablename = c.relname)),
-  0, 'every public table except the policy-free feed store has at least one policy');
+  0, 'every public table except the two explicitly audited service-only stores has at least one policy');
 
 SELECT is(
   (SELECT count(*)::int FROM information_schema.role_table_grants
@@ -64,6 +66,21 @@ SELECT is(
      AND table_name = 'public_job_posts'
      AND grantee IN ('anon', 'authenticated')),
   0, 'the policy-free feed store grants nothing to anon or authenticated');
+
+-- Windows companion bearer/launch tokens are server-only. Check effective
+-- privileges (including inherited grants), not just explicit ACL rows.
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.live_desktop_sessions'::regclass),
+  'desktop session token store has RLS enabled');
+
+SELECT is(
+  (SELECT count(*)::int FROM unnest(ARRAY['anon','authenticated']) AS r(role_name)
+   CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) AS p(privilege_name)
+   WHERE has_table_privilege(r.role_name, 'public.live_desktop_sessions', p.privilege_name)
+      OR (p.privilege_name IN ('SELECT','INSERT','UPDATE','REFERENCES')
+          AND has_any_column_privilege(r.role_name, 'public.live_desktop_sessions',
+               CASE WHEN p.privilege_name IN ('SELECT','INSERT','UPDATE','REFERENCES') THEN p.privilege_name ELSE 'SELECT' END))),
+  0, 'desktop session token store grants no effective table or column access to browser roles');
 
 -- ---------------------------------------------------------------------------
 -- 2. Anonymous grant surface (post-M9 hardening)

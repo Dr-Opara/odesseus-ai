@@ -1,8 +1,8 @@
 # Odesseus Engineering Guide
 
-Odesseus is a calm AI career product. The user journey is:
+## Product pivot (2026-11-29)
 
-Upload Resume -> Paste JD -> Match & Qualify -> Improve Existing Resume -> Review & Approve -> Apply -> Return When Interviewed -> Prepare -> Odesseus Live
+Odesseus is now a dedicated AI interview assistant: workspace, Odesseus Live, Windows desktop companion and Stripe billing. The approved new offer is $19.99 for one 60-minute interview or $149/month for unlimited minutes. No mock interviews, marketplace, applications, employer products, affiliate or guest sharing offers. Preserve historical data and existing paid entitlements until a tested migration. Do not enable new checkout until Stripe prices, webhook fulfillment and session enforcement agree. The older rules below describe legacy implementation, not approved new sales. Live guidance is allowed on the public marketing website; never build stealth, evasion or interview-rule bypass.
 
 ## Product rules
 
@@ -55,7 +55,7 @@ Upload Resume -> Paste JD -> Match & Qualify -> Improve Existing Resume -> Revie
 - Interview preparation is free.\n- Odesseus does not require email inbox access to detect interviews; users return when they receive an interview invitation.
 - Odesseus Live pricing: Single $14.99, Monthly $19.99, Personal Annual $99, Share Annual $499.
 - Odesseus Live Share has **no guest cap**: no allowance, no slot consumption, no concurrency accounting, no activation window, no post-interview expiry. A Share Annual applicant generates secure Guest Live Access links and shares them. Per-token rate limits on the guest routes are abuse protection, not a commercial quota. Do not reintroduce a guest/session cap, and do not authorize on `guest_limit` or `guest_count` — those columns are historical.
-- Odesseus Live is private to signed-in applicants and token-scoped guest links. It must never be advertised on a public marketing, pricing, or employer surface. Correcting these figures does not make Live publicly marketable; the SKUs live in the auth-gated billing catalogue and are deliberately absent from the public display catalogue.
+- Live session access remains authenticated. Public marketing for the new interview assistant is approved; legacy SKUs are not to be advertised.
 - Interview pass should be consumed only when the live session actually starts.
 - Employer plans: Starter $79 / 3 jobs, Growth $149 / 10 jobs, Business $299 / 25 jobs (recurring).
 - Featured listings: $29 / 7 days, $49 / 14 days, AI Featured $129 / 30 days.

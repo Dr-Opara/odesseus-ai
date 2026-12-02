@@ -110,13 +110,6 @@ describe("no candidate surface renders the legacy application-credit balance", (
 });
 
 describe("the wallet is the single source of spend truth", () => {
-  it("the apply start gate spends from wallet_balance_cents", () => {
-    const route = readFileSync(join(APP_DIR, "api", "apply", "start", "route.ts"), "utf8");
-    expect(route).toContain("wallet_balance_cents");
-    // The gate must not accept a legacy credit balance as an alternative.
-    expect(stripComments(route)).not.toContain("application_credits");
-  });
-
   it("the candidate balance reader selects wallet_balance_cents", () => {
     const service = readFileSync(join(process.cwd(), "src/lib/candidate/service.ts"), "utf8");
     expect(stripComments(service)).toContain('"wallet_balance_cents,interview_passes,live_unlimited_until"');

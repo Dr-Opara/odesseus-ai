@@ -148,9 +148,9 @@ SELECT lives_ok(
       credit_type, credit_delta, sku, amount_cents, currency, metadata)
     VALUES ('evt_pgtap_share', 'cs_pgtap_share', '6a000001-0000-4000-8000-000000000001',
             'interview', 1, 'live_share_annual', 49900, 'usd',
-            '{"stripe_subscription_id":"sub_pgtap_share",
-              "current_period_start":"2026-01-01T00:00:00Z",
-              "current_period_end":"2027-01-01T00:00:00Z"}')$$,
+            jsonb_build_object('stripe_subscription_id', 'sub_pgtap_share',
+              'current_period_start', now() - interval '180 days',
+              'current_period_end', now() + interval '185 days'))$$,
   'the $499 share plan fulfils');
 
 -- A subscription and a pass are different mechanisms and must not be confused.
@@ -182,7 +182,7 @@ SELECT results_eq(
            is_owner, guest_limit, activated_guest_count
       FROM odesseus_get_live_entitlement('6a000001-0000-4000-8000-000000000001')$$,
   $$VALUES (true, 'membership'::text, 'share_annual'::text, 20,
-                   '2027-01-01T00:00:00Z'::timestamptz, true, 0, 0)$$,
+                   now() + interval '185 days', true, 0, 0)$$,
   'the owner sees a full fair-use window, whatever the retired allowance column holds');
 
 SELECT lives_ok(
@@ -190,9 +190,9 @@ SELECT lives_ok(
       credit_type, credit_delta, sku, amount_cents, currency, metadata)
     VALUES ('evt_pgtap_personal', 'cs_pgtap_personal', '6a000001-0000-4000-8000-000000000002',
             'interview', 1, 'live_personal_annual', 9900, 'usd',
-            '{"stripe_subscription_id":"sub_pgtap_personal",
-              "current_period_start":"2026-01-01T00:00:00Z",
-              "current_period_end":"2027-01-01T00:00:00Z"}')$$,
+            jsonb_build_object('stripe_subscription_id', 'sub_pgtap_personal',
+              'current_period_start', now() - interval '180 days',
+              'current_period_end', now() + interval '185 days'))$$,
   'the $99 personal plan fulfils');
 
 SELECT results_eq(
@@ -206,9 +206,9 @@ SELECT lives_ok(
       credit_type, credit_delta, sku, amount_cents, currency, metadata)
     VALUES ('evt_pgtap_monthly', 'cs_pgtap_monthly', '6a000001-0000-4000-8000-000000000003',
             'interview', 1, 'live_monthly', 1999, 'usd',
-            '{"stripe_subscription_id":"sub_pgtap_monthly",
-              "current_period_start":"2026-10-01T00:00:00Z",
-              "current_period_end":"2026-11-01T00:00:00Z"}')$$,
+            jsonb_build_object('stripe_subscription_id', 'sub_pgtap_monthly',
+              'current_period_start', now() - interval '10 days',
+              'current_period_end', now() + interval '21 days'))$$,
   'the $19.99 monthly plan fulfils');
 
 SELECT results_eq(
@@ -227,9 +227,9 @@ SELECT throws_ok(
       credit_type, credit_delta, sku, amount_cents, currency, metadata)
     VALUES ('evt_pgtap_share', 'cs_pgtap_share', '6a000001-0000-4000-8000-000000000001',
             'interview', 1, 'live_share_annual', 49900, 'usd',
-            '{"stripe_subscription_id":"sub_pgtap_share",
-              "current_period_start":"2026-01-01T00:00:00Z",
-              "current_period_end":"2027-01-01T00:00:00Z"}')$$,
+            jsonb_build_object('stripe_subscription_id', 'sub_pgtap_share',
+              'current_period_start', now() - interval '180 days',
+              'current_period_end', now() + interval '185 days'))$$,
   '23505', NULL,
   'Stripe retrying an event is rejected, so access is not granted twice');
 
@@ -310,7 +310,7 @@ SELECT results_eq(
 SELECT lives_ok(
   $$SELECT odesseus_sync_live_membership(
        'sub_pgtap_monthly', '6a000001-0000-4000-8000-000000000003', 'canceled',
-       '2026-10-01T00:00:00Z'::timestamptz, '2026-11-01T00:00:00Z'::timestamptz, NULL)$$,
+       now() - interval '10 days', now() + interval '21 days', NULL)$$,
   'the monthly member cancels at period end');
 
 SELECT is(
@@ -329,7 +329,7 @@ SELECT is(
 SELECT lives_ok(
   $$SELECT odesseus_sync_live_membership(
        'sub_pgtap_monthly', '6a000001-0000-4000-8000-000000000003', 'unpaid',
-       '2026-10-01T00:00:00Z'::timestamptz, '2026-11-01T00:00:00Z'::timestamptz, NULL)$$,
+       now() - interval '10 days', now() + interval '21 days', NULL)$$,
   'the subscription goes unpaid');
 
 SELECT is(
@@ -346,7 +346,7 @@ SELECT is(
 SELECT lives_ok(
   $$SELECT odesseus_sync_live_membership(
        'sub_pgtap_monthly', '6a000001-0000-4000-8000-000000000003', 'paused',
-       '2026-10-01T00:00:00Z'::timestamptz, '2026-11-01T00:00:00Z'::timestamptz, NULL)$$,
+       now() - interval '10 days', now() + interval '21 days', NULL)$$,
   'the subscription is paused');
 
 SELECT is(
@@ -358,7 +358,7 @@ SELECT is(
 SELECT lives_ok(
   $$SELECT odesseus_sync_live_membership(
        'sub_pgtap_monthly', '6a000001-0000-4000-8000-000000000003', 'active',
-       '2026-10-01T00:00:00Z'::timestamptz, '2026-11-01T00:00:00Z'::timestamptz, NULL)$$,
+       now() - interval '10 days', now() + interval '21 days', NULL)$$,
   'the subscription starts paying again');
 
 SELECT results_eq(
@@ -372,7 +372,7 @@ SELECT results_eq(
 SELECT lives_ok(
   $$SELECT odesseus_sync_live_membership(
        'sub_pgtap_monthly', '6a000001-0000-4000-8000-000000000003', 'active',
-       '2020-01-01T00:00:00Z'::timestamptz, '2020-02-01T00:00:00Z'::timestamptz, NULL)$$,
+       now() - interval '62 days', now() - interval '31 days', NULL)$$,
   'the subscription period lapses entirely');
 
 SELECT is(
@@ -629,9 +629,9 @@ SELECT lives_ok(
       credit_type, credit_delta, sku, amount_cents, currency, metadata)
     VALUES ('evt_pgtap_renew', 'cs_pgtap_renew', '6a000001-0000-4000-8000-000000000001',
             'interview', 1, 'live_share_annual', 49900, 'usd',
-            '{"stripe_subscription_id":"sub_pgtap_share",
-              "current_period_start":"2027-01-01T00:00:00Z",
-              "current_period_end":"2028-01-01T00:00:00Z"}')$$,
+            jsonb_build_object('stripe_subscription_id', 'sub_pgtap_share',
+              'current_period_start', now() + interval '185 days',
+              'current_period_end', now() + interval '550 days'))$$,
   'the membership renews into a second year');
 
 SELECT is(
@@ -707,8 +707,8 @@ SELECT lives_ok(
 -- -- the single input the guard reads.
 SELECT lives_ok(
   $$UPDATE live_guest_invites
-      SET membership_period_start = '2025-01-01T00:00:00Z'::timestamptz,
-          membership_period_end   = '2026-01-01T00:00:00Z'::timestamptz
+      SET membership_period_start = now() - interval '730 days',
+          membership_period_end   = now() - interval '365 days'
      WHERE membership_id = (SELECT id FROM live_memberships
                               WHERE user_id = '6a000001-0000-4000-8000-000000000001')
        AND guest_email_normalized = 'stale-year-guest@example.com'

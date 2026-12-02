@@ -5,15 +5,14 @@ import { usePathname } from "next/navigation";
 import OdesseusWordmark from "@/components/odesseus-wordmark";
 
 const links = [
-  { href: "/how-it-works", label: "Job Seekers" },
-  { href: "/employers", label: "Employers" },
+  { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/job-search", label: "Job Search" },
+  { href: "/#windows", label: "Windows app" },
 ];
 
 // Keep the homepage header focused on the primary conversion paths.
-// Company/support links (About, Careers, FAQ, Partner Program) live in the
-// footer on both desktop and mobile.
+// Company/support links (About, Careers, FAQ) live in the footer on both
+// desktop and mobile.
 export default function MarketingNav({ inverse = false }: { inverse?: boolean }) {
   const pathname = usePathname();
 
@@ -29,7 +28,7 @@ export default function MarketingNav({ inverse = false }: { inverse?: boolean })
           ))}
         </nav>
         <div className="figma-nav-actions">
-          <Link className={`figma-text-link ${inverse ? "is-inverse" : ""}`} href="/signin">Sign In</Link>
+          <Link className={`figma-text-link ${inverse ? "is-inverse" : ""}`} href="/login">Sign In</Link>
           <Link className="figma-btn figma-btn-orange" href="/signup">Get Started</Link>
         </div>
       </div>

@@ -10,17 +10,10 @@ const required = [
   "OPENAI_API_KEY",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
-  "BROWSERBASE_API_KEY",
-  "BROWSERBASE_PROJECT_ID",
-  "ODESSEUS_CONNECT_GOOGLE_CONNECTOR",
-  "ODESSEUS_CONNECT_YAHOO_CONNECTOR",
   "CRON_SECRET",
 ] as const;
 
-const optional = [
-  "ODESSEUS_CONNECT_GOOGLE_SEND_CONNECTOR",
-  "ODESSEUS_CONNECT_INDEED_CONNECTOR",
-] as const;
+const optional = [] as const;
 
 export async function GET() {
   if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") {

@@ -56,20 +56,6 @@ function isPublicPrefix(pathname: string): boolean {
 }
 
 describe("proxy public prefixes", () => {
-  it("lets a guest open their link without an account", () => {
-    // A guest has no account, no session, and no way to get one. If either of
-    // these is not public, the product is unreachable rather than restricted.
-    expect(isPublicPrefix("/guest-live/abc123")).toBe(true);
-    expect(isPublicPrefix("/guest-live/abc123/analysis")).toBe(true);
-  });
-
-  it("lets a guest call their own token-scoped API without an account", () => {
-    expect(isPublicPrefix("/api/live/guest-access/abc123")).toBe(true);
-    expect(isPublicPrefix("/api/live/guest-access/abc123/setup")).toBe(true);
-    expect(isPublicPrefix("/api/live/guest-access/abc123/session")).toBe(true);
-    expect(isPublicPrefix("/api/live/guest-access/abc123/session/transcript")).toBe(true);
-  });
-
   it("keeps minting a link behind a session", () => {
     // The owner side is not public. Anyone could otherwise mint a link on
     // someone else's plan.
@@ -112,9 +98,7 @@ describe("proxy public prefixes", () => {
 
   it("keeps the existing public surfaces public", () => {
     // A refactor of the list must not quietly close a surface that works today.
-    for (const path of ["/auth/callback", "/api/partners/apply", "/api/referrals/x"]) {
-      expect(isPublicPrefix(path), path).toBe(true);
-    }
+    expect(isPublicPrefix("/auth/callback")).toBe(true);
     for (const path of ["/", "/pricing", "/login", "/robots.txt"]) {
       expect(publicExactPaths(), path).toContain(path);
     }
@@ -173,9 +157,8 @@ describe("machine-to-machine API paths", () => {
     // The proxy exemption is worthless if the route behind it is not guarded.
     // Asserted on the source because this is the load-bearing pair: the proxy
     // stops judging the caller, so the route must judge it instead.
-    const crons = ["job-discovery", "refresh-job-feed", "process-retry-jobs",
-                   "process-notification-emails", "process-interview-reminders",
-                   "expire-featured-listings"];
+    const crons = ["process-retry-jobs",
+                   "process-notification-emails", "process-interview-reminders"];
     for (const name of crons) {
       const p = join(ROOT, `src/app/api/cron/${name}/route.ts`);
       const t = readFileSync(p, "utf8");

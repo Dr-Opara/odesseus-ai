@@ -14,9 +14,9 @@ export default async function LoginPage({
       <div className="candidate-auth-wrap">
         <OdesseusWordmark href="/" size="lg" />
         <div style={{ marginTop: 60 }}>
-          <div className="badge">CANDIDATE SIGN IN ONLY</div>
+          <div className="badge">ODESSEUS INTERVIEW ASSISTANT</div>
           <h1 style={{ fontSize: 42, letterSpacing: "-0.045em", marginBottom: 10, marginTop: 18 }}>Welcome back.</h1>
-          <p className="muted" style={{ marginBottom: 30 }}>Sign in to your candidate account and pick up where you left off.</p>
+          <p className="muted" style={{ marginBottom: 30 }}>Sign in to your interview workspace.</p>
 
           <form className="candidate-auth-card" action={login}>
             {error ? (
@@ -41,10 +41,7 @@ export default async function LoginPage({
           </form>
 
           <p className="muted" style={{ textAlign: "center", fontSize: 14, marginTop: 18 }}>
-            New to Odesseus? <Link href="/signup" className="link">Create a candidate account</Link>
-          </p>
-          <p className="muted" style={{ textAlign: "center", fontSize: 13, marginTop: 10 }}>
-            Hiring for a company? <Link href="/employers/login" className="link">Employer Sign In</Link>
+            New to Odesseus? <Link href="/signup" className="link">Create an account</Link>
           </p>
         </div>
       </div>

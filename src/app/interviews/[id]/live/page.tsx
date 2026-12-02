@@ -94,6 +94,7 @@ export default async function OdesseusLivePage({
 
       <OdesseusLiveClient
         interviewId={interview.id}
+        codingReviewEnabled={process.env.ODESSEUS_LIVE_CODING_ENABLED === "true"}
         // The applicant's real remaining passes, so the start gate and the
         // displayed count are the same number the server will check.
         entitlement={{ kind: "passes", available: credits?.interview_passes ?? 0 }}

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { signup } from "@/app/login/actions";
-import MobileSignupWizard from "@/components/mobile/mobile-signup-wizard";
 
 export default async function SignupPage({
   searchParams,
@@ -11,11 +10,11 @@ export default async function SignupPage({
 
   return (
     <>
-    <main className="candidate-signup-shell odesseus-desktop-only">
+    <main className="candidate-signup-shell">
       <section className="candidate-signup-wrap">
         <header className="candidate-signup-header">
           <h1>Create Account</h1>
-          <p>Start your accelerated job search today.</p>
+          <p>Create your Odesseus interview assistant account.</p>
         </header>
 
         <Link href="/" className="candidate-signup-back">← Back</Link>
@@ -59,7 +58,6 @@ export default async function SignupPage({
         </p>
       </section>
     </main>
-    <MobileSignupWizard error={error} />
     </>
   );
 }
